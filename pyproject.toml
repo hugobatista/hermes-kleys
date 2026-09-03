@@ -1,0 +1,71 @@
+[project]
+name = "hermes-kleys"
+version = "0.1.0"
+description = "Hermes Agent secret-source plugin backed by the kleys keyring vault"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "GPL-3.0-only" }
+dependencies = []
+
+[dependency-groups]
+lint = [
+    "mypy>=1",
+    "ruff>=0.11",
+]
+test = [
+    "pytest>=8",
+    "pytest-mock>=3",
+    "pytest-cov>=6",
+    "hermes-agent>=0.1",
+]
+dev = [
+    {include-group = "lint"},
+    {include-group = "test"},
+]
+
+[tool.pytest.ini_options]
+addopts = "--tb=short --strict-markers --import-mode=importlib --confcutdir=tests --cov --cov-report=term-missing"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 100
+exclude_lines = [
+    "pragma: no cover",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+incremental = false
+ignore_missing_imports = true
+namespace_packages = true
+explicit_package_bases = true
+mypy_path = "stubs"
+files = ["kleys_secret_source.py"]
+exclude = ["__init__.py"]
+
+[tool.ruff]
+line-length = 80
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Hermes plugins are directory packages, not PyPI modules; the root
+# __init__.py intentionally lives in a hyphenated directory.
+"__init__.py" = ["N999"]
+
+[tool.ruff.format]
+quote-style = "double"

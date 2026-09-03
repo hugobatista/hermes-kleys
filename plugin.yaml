@@ -1,0 +1,6 @@
+name: kleys
+version: "0.1.0"
+description: >-
+  Resolve secrets from the kleys keyring vault into Hermes environment
+  variables at startup. Requires the kleys CLI with `lookup --json`
+  (kleys >= 0.3).
