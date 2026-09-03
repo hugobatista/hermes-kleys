@@ -16,14 +16,13 @@ trust boundary as the bundled Bitwarden BSM bulk source.
 ## Install
 
 ```bash
-hermes plugins install hugobatista/hermes-kleys --ref 75482e7feb00b9047fdf2fc063f6d9ce05e19c4b --enable
+hermes plugins install hugobatista/hermes-kleys --enable
 ```
 
 Or drop the repo into `~/.hermes/plugins/kleys/`.
 
-The plugin is not in the community index (the official index is
-unavailable); install it by full `owner/repo` identifier pinned to a
-commit.
+The plugin is in active development — no release tag yet. Install from
+`main` during development; pin `--ref <commit-sha>` once a release is cut.
 
 ## Configure
 
