@@ -8,7 +8,7 @@ trust boundary as the bundled Bitwarden BSM bulk source.
 ## Requirements
 
 - Hermes Agent
-- kleys CLI with `lookup --json` (kleys **>= 0.3**), on the PATH visible
+- kleys CLI with `lookup --json` (kleys **>= 0.2.0**), on the PATH visible
   to Hermes
 - An unlocked system keyring (GNOME Keyring, KWallet, macOS Keychain,
   Windows Credential Manager)
