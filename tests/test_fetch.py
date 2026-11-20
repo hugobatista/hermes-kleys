@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from agent.secret_sources.base import ErrorKind
 from pytest_mock import MockerFixture
 
@@ -77,8 +78,13 @@ class TestFetch:
         assert result.secrets == {"API_KEY": "abc"}
 
     def test_argv_and_allow_env(
-        self, source, mocker: MockerFixture, home_path
+        self,
+        source,
+        mocker: MockerFixture,
+        home_path,
+        monkeypatch: pytest.MonkeyPatch,
     ) -> None:
+        monkeypatch.delenv("DBUS_SESSION_BUS_ADDRESS", raising=False)
         proc = mocker.MagicMock()
         proc.stdout = _OK
         proc.returncode = 0
@@ -89,8 +95,30 @@ class TestFetch:
         patched.assert_called_once_with(
             ["kleys", "lookup", "--json", "--key", "myproject"],
             allow_env=["KLEYS_PASSWORD"],
+            extra_env={},
             timeout=30.0,
         )
+
+    def test_forwards_dbus_session_bus_address(
+        self,
+        source,
+        mocker: MockerFixture,
+        home_path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setenv(
+            "DBUS_SESSION_BUS_ADDRESS", "unix:path=/run/user/1000/bus"
+        )
+        proc = mocker.MagicMock()
+        proc.stdout = _OK
+        proc.returncode = 0
+        patched = mocker.patch(
+            "kleys_secret_source.run_secret_cli", return_value=proc
+        )
+        source.fetch(_cfg(), home_path)
+        assert patched.call_args.kwargs["extra_env"] == {
+            "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/1000/bus"
+        }
 
     def test_custom_binary_and_timeout(
         self, source, mocker: MockerFixture, home_path
@@ -174,6 +202,22 @@ class TestFetch:
         )
         result = source.fetch(_cfg(), home_path)
         assert result.error_kind is ErrorKind.AUTH_FAILED
+
+    def test_backend_unavailable_error_kind(
+        self, source, fake_cli, home_path
+    ) -> None:
+        fake_cli(
+            [
+                (
+                    '{"error": {"kind": "BACKEND_UNAVAILABLE",'
+                    ' "message": "No keyring backend"}}',
+                    1,
+                )
+            ]
+        )
+        result = source.fetch(_cfg(), home_path)
+        assert result.error_kind is ErrorKind.INTERNAL
+        assert "No keyring backend" in result.error
 
     def test_unknown_error_kind_falls_back_to_internal(
         self, source, fake_cli, home_path

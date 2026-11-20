@@ -31,8 +31,10 @@ uv run ruff format --check . # format check
 
 `fetch()` never raises, never prompts, only returns what it would
 contribute. Shell out with `run_secret_cli()`, forward only
-`KLEYS_PASSWORD` via `allow_env`. `override_existing` defaults to True
-(rotation). `protected_env_vars` = `{"KLEYS_PASSWORD"}`.
+`KLEYS_PASSWORD` via `allow_env`, plus the non-secret
+`DBUS_SESSION_BUS_ADDRESS` via `extra_env` on Linux.
+`override_existing` defaults to True (rotation).
+`protected_env_vars` = `{"KLEYS_PASSWORD"}`.
 
 Run all of lint, format, tests, and mypy after implementing a feature
 or fixing a bug.

@@ -12,6 +12,9 @@ trust boundary as the bundled Bitwarden BSM bulk source.
   to Hermes
 - An unlocked system keyring (GNOME Keyring, KWallet, macOS Keychain,
   Windows Credential Manager)
+- On Linux, `DBUS_SESSION_BUS_ADDRESS` set in Hermes' environment; the
+  plugin forwards it to the kleys child so SecretStorage can reach the
+  session bus
 
 ## Install
 

@@ -8,12 +8,14 @@ Contract rules from the Secret Source Plugins guide:
 - ``fetch()`` only returns what it would contribute; the orchestrator
   writes ``os.environ``.
 - The child process gets a minimal allowlisted environment via
-  ``run_secret_cli()`` — only ``KLEYS_PASSWORD`` is forwarded.
+  ``run_secret_cli()`` — ``KLEYS_PASSWORD`` via ``allow_env`` plus the
+  session D-Bus address on Linux so the keyring backend can connect.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -30,6 +32,7 @@ _ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
 
 _BINARY = "kleys"
 _DEFAULT_TIMEOUT_SECONDS = 30.0
+_EXTRA_ENV_KEYS = ("DBUS_SESSION_BUS_ADDRESS",)
 
 _ERROR_KIND_MAP: dict[str, ErrorKind] = {
     "NO_SECRETS": ErrorKind.NOT_CONFIGURED,
@@ -46,6 +49,18 @@ def _configured_keys(cfg: dict[str, Any]) -> list[str]:
     if isinstance(keys, list):
         return [key for key in keys if isinstance(key, str)]
     return []
+
+
+def _extra_env() -> dict[str, str]:
+    """Forward non-secret context needed by the kleys keyring backend.
+
+    On Linux, SecretStorage/jeepney requires ``DBUS_SESSION_BUS_ADDRESS``
+    to reach the session bus. Hermes' base allowlist does not include it,
+    so forward it explicitly when present.
+    """
+    return {
+        key: value for key in _EXTRA_ENV_KEYS if (value := os.environ.get(key))
+    }
 
 
 def _positive_float(value: object, default: float) -> float:
@@ -133,6 +148,7 @@ class KleysSecretSource(SecretSource):
                 proc = run_secret_cli(
                     [binary, "lookup", "--json", "--key", key],
                     allow_env=["KLEYS_PASSWORD"],
+                    extra_env=_extra_env(),
                     timeout=timeout,
                 )
             except RuntimeError as exc:
