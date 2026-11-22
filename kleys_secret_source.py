@@ -45,10 +45,10 @@ _ERROR_KIND_MAP: dict[str, ErrorKind] = {
 def _configured_keys(cfg: dict[str, Any]) -> list[str]:
     keys = cfg.get("keys")
     if isinstance(keys, str):
-        return [keys]
-    if isinstance(keys, list):
-        return [key for key in keys if isinstance(key, str)]
-    return []
+        keys = [keys]
+    if not isinstance(keys, list):
+        return []
+    return [key for key in keys if isinstance(key, str) and key.strip()]
 
 
 def _extra_env() -> dict[str, str]:
@@ -146,7 +146,7 @@ class KleysSecretSource(SecretSource):
         for key in keys:
             try:
                 proc = run_secret_cli(
-                    [binary, "lookup", "--json", "--key", key],
+                    [binary, "lookup", "--json", f"--key={key}"],
                     allow_env=["KLEYS_PASSWORD"],
                     extra_env=_extra_env(),
                     timeout=timeout,

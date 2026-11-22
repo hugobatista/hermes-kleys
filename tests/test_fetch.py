@@ -93,11 +93,43 @@ class TestFetch:
         )
         source.fetch(_cfg(keys=["myproject"]), home_path)
         patched.assert_called_once_with(
-            ["kleys", "lookup", "--json", "--key", "myproject"],
+            ["kleys", "lookup", "--json", "--key=myproject"],
             allow_env=["KLEYS_PASSWORD"],
             extra_env={},
             timeout=30.0,
         )
+
+    def test_flag_like_key_is_passed_safely(
+        self,
+        source,
+        mocker: MockerFixture,
+        home_path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.delenv("DBUS_SESSION_BUS_ADDRESS", raising=False)
+        proc = mocker.MagicMock()
+        proc.stdout = _OK
+        proc.returncode = 0
+        patched = mocker.patch(
+            "kleys_secret_source.run_secret_cli", return_value=proc
+        )
+        result = source.fetch(_cfg(keys=["--json"]), home_path)
+        assert result.secrets == {"API_KEY": "abc"}
+        assert patched.call_args.args[0] == [
+            "kleys",
+            "lookup",
+            "--json",
+            "--key=--json",
+        ]
+
+    def test_empty_keys_are_not_configured(
+        self, source, fake_cli, home_path
+    ) -> None:
+        fake_cli([])
+        for keys in ("", [], ["", "   "]):
+            result = source.fetch(_cfg(keys=keys), home_path)
+            assert result.error_kind is ErrorKind.NOT_CONFIGURED
+            assert result.secrets == {}
 
     def test_forwards_dbus_session_bus_address(
         self,

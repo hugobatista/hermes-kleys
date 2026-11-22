@@ -51,15 +51,18 @@ password so the plugin can decrypt without prompting:
 export KLEYS_PASSWORD='your-kleys-password'
 ```
 
-The startup path never prompts and never blocks: a missing password, an
-unknown key, or a wrong password is reported as a machine-readable error
-and Hermes continues with the secrets it already has.
+The startup path never reads stdin or prompts for a password: a missing
+password, an unknown key, or a wrong password is reported as a
+machine-readable error and Hermes continues with the secrets it already
+has. A locked desktop keyring may still show its own unlock prompt; the
+per-key timeout bounds the wait.
 
 ## How it works
 
 For each key in `secrets.kleys.keys`, the source runs
-`kleys lookup --json --key <key>` with a minimal child environment that
-only forwards `KLEYS_PASSWORD`. The `.env` blob is parsed and every
+`kleys lookup --json --key=<key>` with a minimal child environment that
+forwards `KLEYS_PASSWORD` plus `DBUS_SESSION_BUS_ADDRESS` on Linux. The
+`.env` blob is parsed and every
 `KEY=VALUE` pair is contributed to the environment with the `(from kleys)`
 provenance label.
 
@@ -78,6 +81,8 @@ provenance label.
 | binary missing / timeout | `BINARY_MISSING` / `TIMEOUT` | kleys not on PATH or took too long |
 | `NO_SECRETS`, `NO_PASSWORD` | `NOT_CONFIGURED` | empty key or `KLEYS_PASSWORD` missing |
 | `DECRYPT_FAILED` | `AUTH_FAILED` | wrong password or corrupted data |
+| `BACKEND_UNAVAILABLE` | `INTERNAL` | keyring backend unavailable |
+| `INTERNAL_ERROR` | `INTERNAL` | unexpected kleys failure |
 | malformed output | `INTERNAL` | older kleys or a bug |
 
 ## Development
