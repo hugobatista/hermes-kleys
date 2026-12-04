@@ -6,12 +6,10 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 5
     labels: ["dependencies"]
-    ignore:
-      - dependency-name: "hermes-agent"
-      - dependency-name: "certifi"
-      - dependency-name: "cryptography"
-      - dependency-name: "Pillow"
-      - dependency-name: "PyJWT"
+    # Blocked upstream: hermes-agent 0.19.0 pins certifi, PyJWT, cryptography and
+    # Pillow exactly. Dependabot backtracks to hermes-agent 0.16.0 to satisfy
+    # those updates, which drops APIs the kleys plugin needs. Close such PRs
+    # manually until upstream relaxes the pins.
     groups:
       minor-and-patch:
         patterns: ["*"]
