@@ -18,7 +18,6 @@
       "security"
     ],
     "minimumReleaseAge": null,
-    "prPriority": 10,
     "prConcurrentLimit": 3
   },
   "timezone": "Europe/Lisbon",
