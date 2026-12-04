@@ -66,5 +66,11 @@
       "dependencyDashboardApproval": false,
       "minimumReleaseAge": null
     }
+  ],
+  "ignoreDeps": [
+    "certifi",
+    "cryptography",
+    "pillow",
+    "pyjwt"
   ]
 }
