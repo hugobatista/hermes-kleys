@@ -108,5 +108,5 @@
     "pyjwt"
   ],
   "platformAutomerge": true,
-  "automergeStrategy": "merge-commit"
+  "automergeStrategy": "squash"
 }
