@@ -12,6 +12,9 @@ uv run ruff check .          # lint
 uv run ruff format --check . # format check
 ```
 
+The runtime version lives in `.python-version`; `uv` reads it automatically.
+Renovate updates it together with `requires-python`.
+
 ## Layout
 
 - `plugin.yaml` + `__init__.py` at repo root — required by the Hermes

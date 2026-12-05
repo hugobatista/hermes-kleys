@@ -7,6 +7,7 @@ trust boundary as the bundled Bitwarden BSM bulk source.
 
 ## Requirements
 
+- **Python 3.12+** — the runtime is pinned in `.python-version`; Renovate updates it with `requires-python`.
 - Hermes Agent
 - kleys CLI with `lookup --json` (kleys **>= 0.2.0**), on the PATH visible
   to Hermes
