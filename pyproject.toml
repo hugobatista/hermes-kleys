@@ -23,6 +23,9 @@ dev = [
     {include-group = "test"},
 ]
 
+[tool.uv]
+required-version = ">=0.11.18"
+
 [tool.pytest.ini_options]
 addopts = "--tb=short --strict-markers --import-mode=importlib --confcutdir=tests --cov --cov-report=term-missing"
 pythonpath = ["."]
