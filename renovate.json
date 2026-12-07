@@ -4,15 +4,6 @@
     "github>hugobatista/renovate-orchestrator//presets/major-automerge",
     "github>hugobatista/renovate-orchestrator//presets/python"
   ],
-  "vulnerabilityAlerts": {
-    "enabled": true,
-    "labels": [
-      "dependencies",
-      "security"
-    ],
-    "minimumReleaseAge": null,
-    "prConcurrentLimit": 3
-  },
   "ignoreDeps": [
     "certifi",
     "cryptography",
