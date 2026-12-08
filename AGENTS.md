@@ -13,7 +13,8 @@ uv run ruff format --check . # format check
 ```
 
 The runtime version lives in `.python-version`; `uv` reads it automatically.
-Renovate updates it together with `requires-python`.
+Dependency and runtime updates are managed by Renovate; see `renovate.json`
+and the shared presets. The Python floor is defined in `pyproject.toml`.
 
 ## Layout
 
